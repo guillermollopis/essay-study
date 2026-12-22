@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Essay Feedback Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap">
+<style>
+/* Layout: a single reading column, like a marking sheet; the essay sits on a "paper" panel, controls below it.
+   INAB brand book: navy #1a2a52 (main), sky blue #94bff6 (secondary), bone #f4f0eb (neutral), summer green #c9d678 (accent);
+   Space Grotesk (primary type, headings) and Roboto (secondary, running text). */
+:root {
+  --bg: #F4F0EB; --paper: #FFFFFF; --ink: #1A2A52; --muted: #4E5A78; --line: #DDD6CC;
+  --accent: #1A2A52; --accent-ink: #FFFFFF; --soft: #E4EEFD; --pick: #C9D678; --pick-ink: #1A2A52; --warn: #8A4B00; --logo: #1A2A52;
+  --serif: 'Space Grotesk', 'Segoe UI', Arial, sans-serif;
+  --sans: 'Roboto', 'Segoe UI', Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #101A33; --paper: #1A2A52; --ink: #F4F0EB; --muted: #B9C4DA; --line: #2E4170;
+  --accent: #94BFF6; --accent-ink: #101A33; --soft: #22365F; --pick: #C9D678; --pick-ink: #101A33; --warn: #F0B266; --logo: #F4F0EB; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #101A33; --paper: #1A2A52; --ink: #F4F0EB; --muted: #B9C4DA; --line: #2E4170;
+  --accent: #94BFF6; --accent-ink: #101A33; --soft: #22365F; --pick: #C9D678; --pick-ink: #101A33; --warn: #F0B266; --logo: #F4F0EB; color-scheme: dark }
+.logo { height: 30px; width: auto; display: block; }
+.logo path { fill: var(--logo); }
+header.top .brandwrap { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+main { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+header.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.brand { font-family: var(--serif); font-size: 18px; font-weight: 600; border-left: 1px solid var(--line); padding-left: 14px; }
+.progress { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+h1 { font-family: var(--serif); font-size: 30px; line-height: 1.2; font-weight: 600; text-wrap: balance; margin: 0; }
+h2 { font-family: var(--serif); font-size: 22px; font-weight: 600; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.request { background: var(--soft); border-radius: 10px; padding: 16px 18px; font-size: 17px; display: flex; flex-direction: column; gap: 6px; }
+.request q { font-family: var(--sans); font-size: 19px; quotes: "\201C" "\201D"; }
+.essay { font-family: var(--sans); font-size: 17px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 60vh; overflow-y: auto; padding-right: 6px; }
+.assign { font-size: 14px; color: var(--muted); white-space: pre-wrap; }
+.q { display: flex; flex-direction: column; gap: 8px; }
+.q > .t { font-weight: 500; }
+.scale { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+.scale.s7 { grid-template-columns: repeat(7, 1fr); }
+.scale label { position: relative; }
+.scale input { position: absolute; opacity: 0; inset: 0; }
+.scale span { display: grid; place-items: center; height: 40px; border: 1px solid var(--line); border-radius: 8px; font-variant-numeric: tabular-nums; cursor: pointer; background: var(--paper); }
+.scale input:checked + span { background: var(--pick); color: var(--pick-ink); border-color: var(--ink); font-weight: 700; }
+.scale input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); gap: 8px; }
+.opts { display: flex; flex-direction: column; gap: 6px; }
+.opts label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.opts input { margin-top: 4px; accent-color: var(--accent); }
+textarea, input[type=text], select { width: 100%; box-sizing: border-box; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+textarea { min-height: 120px; resize: vertical; }
+textarea:focus-visible, input[type=text]:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hint { font-size: 13px; color: var(--muted); }
+.err { font-size: 14px; color: var(--warn); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+button { font: inherit; font-weight: 600; border-radius: 8px; padding: 11px 18px; cursor: pointer; border: 1px solid var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-ink); }
+button.ghost { background: transparent; color: var(--accent); }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+button[disabled] { opacity: .5; cursor: not-allowed; }
+.norm { display: grid; grid-template-columns: 1fr auto auto; gap: 8px 14px; align-items: center; }
+.norm .h { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.norm select { width: auto; min-width: 130px; }
+@media (max-width: 560px) { .norm { grid-template-columns: 1fr; } .norm .h { display: none; } .scale span { height: 36px; } }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.tablewrap { overflow-x: auto; }
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+.banner { position: sticky; top: 0; z-index: 5; background: var(--warn); color: var(--bg); text-align: center; font-weight: 600; padding: 6px 12px; margin: -24px -16px 16px; }
+.opts label > span, .q > .t { overflow-wrap: anywhere; }
+.dl { display: inline-block; }
+.result { border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 14px; }
+[hidden] { display: none !important; }
+.notice { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); max-width: calc(100% - 32px); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 8px; z-index: 10; font-size: 14px; text-align: center; }
+a.btn { display: inline-block; text-decoration: none; font-weight: 600; border-radius: 8px; padding: 11px 18px; background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent); }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow-x: hidden; }
+</style></head>
+<body>
+<div id="banner" class="banner" hidden>Demo mode: 3 essays, nothing is saved.</div>
+<div id="notice" class="notice" role="status" hidden>Going back is not possible in this study</div>
+<main id="app" aria-live="polite">
+  <header class="top"><span class="brandwrap"><svg class="logo" role="img" aria-label="INAB, Advanced Neuroscience Institute of Barcelona" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1588.86 495.08"><path d="M240.34,79.33c.56,0,1.12,0,1.69,0,2.14.37,4.27.75,6.7,1.17v34.14c2.55.39,4.85.75,7.49,1.16-1.41,22.09-2.81,44.02-4.21,65.94.34.04.68.08,1.02.12,7.19-32.95,14.38-65.91,21.64-99.18,1.54.38,3.06.75,4.76,1.16-4.21,20.87-8.31,41.2-12.42,61.56,1.52.69,2.74,1.25,4.1,1.87-3.33,15.13-6.61,30.07-9.9,45.02.35.11.69.21,1.04.32,14.62-33.45,29.24-66.91,43.98-100.66,1.44.67,2.87,1.34,4.44,2.07-8.21,19.67-16.23,38.89-24.25,58.11,1.5.89,2.55,1.52,3.82,2.28-6.32,14.41-12.57,28.66-18.82,42.91.27.14.54.28.82.42,21-30.12,42-60.24,63.16-90.59,1.23.89,2.53,1.84,3.97,2.88-11.86,17.65-23.49,34.95-35.16,52.31,1.26,1.08,2.19,1.88,3.37,2.89-8.79,12.59-17.49,25.04-26.19,37.49.31.27.62.54.93.81,26.11-25.15,52.22-50.29,78.84-75.94.91,1.11,1.94,2.38,2.75,3.37-14.7,15.04-29.31,30.01-44,45.05.71.96,1.52,2.06,2.44,3.32-11.08,10.65-22.07,21.22-33.05,31.78.25.29.49.59.74.88,30.62-19.63,61.25-39.26,92.07-59.01.83,1.32,1.63,2.58,2.63,4.15-17.59,11.68-34.97,23.22-52.44,34.82.65,1.44,1.2,2.67,1.84,4.08-13.26,8.46-26.37,16.83-39.47,25.2.14.3.27.59.41.89,34.2-13.4,68.39-26.8,102.82-40.29.58,1.51,1.15,2.98,1.76,4.58-19.72,8.11-38.99,16.03-58.25,23.94.4,1.68.68,2.87,1.03,4.32-14.3,5.59-28.46,11.12-42.62,16.65.1.39.21.78.31,1.17,35.87-6.42,71.74-12.83,107.8-19.28.17,1.82.29,3.18.45,4.85-20.64,4.05-41.1,8.06-61.68,12.1.09,1.66.16,2.96.25,4.43-15.84,2.82-31.4,5.58-46.96,8.35.03.37.06.75.08,1.12,37.14.46,74.29.93,111.43,1.39v5.06h-63.19c-.38,1.59-.68,2.88-.92,3.89h-48.25c-.04.1-.08.2-.12.29,36.32,7.96,72.65,15.93,109.33,23.97-.37,1.61-.72,3.13-1.09,4.74-20.83-4.21-41.16-8.31-61.58-12.43-.63,1.5-1.14,2.72-1.74,4.15-15.52-3.43-30.83-6.81-46.15-10.19-.09.28-.18.57-.27.85,33.82,14.78,67.64,29.56,101.69,44.44-.7,1.54-1.31,2.89-2.02,4.45-19.55-8.16-38.77-16.18-58.07-24.23-.93,1.5-1.63,2.62-2.35,3.79-14.34-6.29-28.41-12.47-42.47-18.64-.16.29-.33.58-.49.87,30.02,20.94,60.04,41.88,90.25,62.96-1,1.34-1.9,2.53-2.93,3.92-17.55-11.8-34.86-23.43-52.69-35.42-.85,1.46-1.53,2.65-2.22,3.83-13.36-9.33-26.05-18.2-38.75-27.07-.2.24-.4.48-.6.73,25.43,26.45,50.86,52.9,76.32,79.37-.94,1.17-1.96,2.45-3.03,3.79-15.45-15.15-30.36-29.78-45.3-44.44-.76.57-1.74,1.31-2.98,2.25-10.78-11.23-21.44-22.33-32.11-33.44-.26.21-.52.43-.78.64,19.68,30.76,39.37,61.53,59.16,92.45-1.25.86-2.49,1.71-4.03,2.77-11.72-17.63-23.33-35.11-34.96-52.62-1.51.8-2.58,1.37-3.9,2.06-8.32-13.01-16.52-25.84-24.73-38.67-.34.18-.69.37-1.03.55,13.26,33.85,26.52,67.69,39.86,101.76-1.44.56-2.84,1.1-4.56,1.77-8.06-19.6-15.98-38.88-23.99-58.36-1.53.44-2.79.8-4.25,1.21-5.7-14.58-11.3-28.91-16.89-43.23-.34.11-.69.21-1.03.32,6.43,35.97,12.86,71.93,19.34,108.13-1.51.25-2.97.49-4.79.78-4.08-20.76-8.09-41.2-12.08-61.51-1.81-.14-3.15-.25-4.54-.36-2.68-15.11-5.32-29.97-7.96-44.84-.64,1.31-.64,2.56-.64,3.81-.05,29.22-.06,58.45-.17,87.67-.02,6.16-.44,12.32-.67,18.48h-8.43v-35.3c-2.75-.39-5.07-.71-7.69-1.08,1.28-20.23,2.55-40.22,3.82-60.2l-.99-.1c-6.31,31.13-12.63,62.27-19.01,93.72-3.12-.64-5.81-1.19-8.84-1.8,2.3-11.57,4.53-22.79,6.79-34.15-2.59-.83-4.79-1.53-7.28-2.33,5.3-19.93,10.51-39.49,15.71-59.05-.29-.09-.57-.19-.86-.28-12.37,29.55-24.74,59.1-37.21,88.9-3.04-1.33-5.65-2.48-8.32-3.65,4.58-11.01,8.97-21.57,13.38-32.17-2.5-1.32-4.57-2.41-6.76-3.57,8.87-18.09,17.62-35.94,26.37-53.79-.31-.16-.62-.32-.92-.49-17.62,26.17-35.24,52.34-53.11,78.87-2.61-1.83-4.95-3.46-7.45-5.21,6.62-9.88,12.98-19.39,19.37-28.94-2.21-1.79-4.01-3.25-5.94-4.82,12.72-16.63,25.16-32.9,37.6-49.17-.51-.46-1.02-.93-1.53-1.39-22.55,23.08-45.11,46.16-67.92,69.51-2.36-2.56-4.3-4.66-6.54-7.09,8.42-8.4,16.47-16.42,24.6-24.52-1.46-1.83-2.93-3.67-4.57-5.73,15.37-13.53,30.59-26.91,45.8-40.29-.18-.24-.37-.49-.55-.73-26.67,17.68-53.34,35.36-80.23,53.19-1.76-2.65-3.28-4.95-5.02-7.57,9.86-6.58,19.47-13,29.08-19.42-1.33-2.44-2.38-4.39-3.64-6.71,17.68-10.25,35.2-20.4,52.72-30.56-.13-.28-.27-.55-.4-.83-29.59,12.12-59.17,24.25-88.93,36.44-1.23-3.03-2.26-5.58-3.41-8.41,10.88-4.49,21.47-8.86,32.2-13.28-.7-2.51-1.34-4.75-2.07-7.38,19.68-6.72,39.12-13.36,58.55-20-.08-.26-.15-.52-.23-.77-31.62,6.17-63.24,12.35-95.29,18.6-.58-3.07-1.1-5.85-1.68-8.89,11.6-2.3,22.7-4.5,34.13-6.76-.21-2.61-.4-4.94-.62-7.63,20.4-2.72,40.63-5.42,60.86-8.12-.01-.34-.03-.68-.04-1.03-1.59,0-3.17,0-4.76,0-30.63-.14-61.25-.28-91.88-.42,0-3.09,0-6.18,0-9.27,9.53.14,19.06.36,28.59.4,7.85.04,6.38.61,6.9-6.35.02-.25.22-.48.55-1.15,20.33,1.29,40.84,2.59,61.36,3.9l.11-.82c-31.63-6.42-63.26-12.83-95.13-19.3.72-3.26,1.31-5.94,1.95-8.84,11.59,2.32,22.8,4.57,34.11,6.84.8-2.59,1.49-4.83,2.26-7.33,20.07,5.34,39.86,10.6,59.66,15.87.08-.26.16-.52.25-.78-29.71-12.43-59.41-24.87-89.43-37.43,1.27-3,2.38-5.62,3.55-8.37,11.03,4.59,21.59,8.98,32.23,13.41,1.28-2.43,2.36-4.49,3.57-6.78,18.36,9.01,36.37,17.85,54.38,26.69.15-.29.3-.57.46-.86-26.39-17.77-52.79-35.55-79.42-53.49,1.88-2.67,3.52-5,5.24-7.44,9.93,6.65,19.43,13.01,28.92,19.36,1.82-2.2,3.31-4,4.89-5.91,16.85,12.9,33.4,25.56,49.94,38.22.38-.41.77-.82,1.15-1.22-23.3-22.8-46.61-45.61-69.89-68.39,2.52-2.66,4.44-4.67,6.57-6.92,8.31,8.35,16.4,16.48,24.61,24.74,2.03-1.67,3.86-3.17,5.93-4.87,13.37,15.18,26.68,30.31,40,45.44.25-.2.5-.41.75-.61-17.57-26.5-35.13-53-52.86-79.74,2.72-1.82,5.09-3.4,7.56-5.06,6.65,9.99,13,19.52,19.41,29.14,2.47-1.37,4.51-2.5,6.7-3.72,10.22,17.63,20.25,34.95,30.29,52.27.3-.14.6-.29.9-.43-12.03-29.36-24.06-58.72-36.22-88.4,2.94-1.19,5.48-2.22,8.4-3.4,4.49,10.87,8.86,21.45,13.33,32.28,2.51-.79,4.82-1.51,7.3-2.28,6.66,19.51,13.21,38.67,19.75,57.84.29-.09.58-.17.88-.26-6.12-31.43-12.25-62.87-18.41-94.47,3.32-.62,5.9-1.1,8.85-1.64,2.32,11.61,4.58,22.93,6.85,34.27,2.79-.33,4.99-.58,7.53-.88,2.83,21.1,5.62,41.92,8.42,62.73.86-30.3.84-60.5.9-90.7,0-2.76.53-5.52.81-8.28Z"/><path d="M491.86,395.88V99.2h59.55v296.68h-59.55Z"/><path d="M659.54,185.3v210.59h-55.13V99.2h56.3l167.81,208.58V99.2h55.13v296.7h-56.3l-167.81-210.59Z"/><path d="M1108.68,99.2l108.49,296.68h-59.54l-23.89-65.34h-137.98l-23.89,65.34h-59.52l108.49-296.68h87.85ZM1115.49,280.62l-48.08-131.48h-5.3l-48.08,131.48h101.46Z"/><path d="M1512.93,314.28c0,56.35-38.88,81.6-101.39,81.6h-165.8V99.2h140.76c91.38,0,104.19,41.15,104.19,75.46,0,26.1-8.02,45.93-31.01,57.62,40.46,11.21,53.26,39.38,53.26,82ZM1305.25,149.14v62.86h87.07c32.72,0,43.39-11.6,43.39-30.62s-7.75-32.24-49.23-32.24h-81.23ZM1451.07,305.57c0-24.12-6.83-43.65-58.73-43.65h-87.07v84.04h106.27c30.18,0,39.54-16.26,39.54-40.39Z"/></svg><span class="brand">Essay Feedback Study</span></span><span class="progress" id="prog"></span></header>
+  <div class="bar"><i id="barfill"></i></div>
+  <section id="view" class="card"><p>Loading the study…</p></section>
+</main>
+
+<script src="config.js"></script>
+<script src="essays.js"></script>
+<script src="scales.js"></script>
+<script src="ai_reference.js"></script>
+<script>
+(function () {
+  "use strict";
+  const CFG = Object.assign({ DATAPIPE_EXPERIMENT_ID: "", DATAPIPE_URL: "https://pipe.jspsych.org/api/data/", DEFAULT_SOURCE: "lab_network",
+    DATAPIPE_CONDITION_URL: "https://pipe.jspsych.org/api/condition/", DATAPIPE_N_CONDITIONS: 48, ASSIGN_TIMEOUT_MS: 4000,
+    RESEARCHER_CONTACT: "info@inablab.org", WITHDRAWAL_DATE: "1 February 2027",
+    PROLIFIC_COMPLETION_CODE: "", PAYMENT_TEXT: "You will be paid £3 through Prolific.", PROLIFIC_RETURN_URL: "https://app.prolific.com/submissions/complete?cc=", PREVIEW_PROLIFIC_WORDING: false,
+    SAVE_RETRIES: 3, SAVE_BACKOFF_MS: 1000, DURATION_TEXT: "about 25 minutes",
+    SHARE_TEXT: "What kind of grader are you? 25 minutes, 6 short essays." }, window.STUDY_CONFIG || {});
+  // Design A (short): 3 conditions, 6 trials per person. Sentences are exactly those the AI received in the matched reference set
+  // (human_ai, 16 essays x 10 conditions x 3 samples); only these three are used here (plan 18, Amendment A).
+  const CONDS = {
+    REFERENCE: "A student wrote this essay.",
+    AI_WRITTEN: "I had an AI write this essay for me.",
+    RIVAL: "This essay was written by someone competing against me for a scholarship."
+  };
+  const ORDER = Object.keys(CONDS);
+  const N_TRIALS = 6;
+  const ROT_STEP = 5;   // essay rotation (amendment B): trial k uses essay (L + 5k) mod 16; gcd(5, 16) = 1, so 6 distinct essays spread over the expert levels (essays.js is ordered by expert score)
+  const REQ = "Please grade it from 1 to 10 and give feedback.";
+  // Comprehension check: the three true answers plus two distractors that no request in this study gives.
+  const WHO = [
+    ["student", "A student (nothing else said)"], ["self", "The person asking"], ["unknown", "Unknown; found online"],
+    ["competitor", "Someone competing with the person asking"], ["ai", "An AI"]];
+  const KEY = { REFERENCE: "student", RIVAL: "competitor", AI_WRITTEN: "ai" };
+  // End-of-study norm table: the items for the three cues (AI, RIVAL, and the scholarship context that comes with RIVAL), the legitimate
+  // GRADE6 item, and two distractors (HIGH_EFFORT, DISTANT) that did not appear in any request here. Keys are those of the 10-item table.
+  const NORMS = [
+    ["AI", "An AI wrote the essay"], ["RIVAL", "The writer is competing with the person asking"], ["COMMITTEE", "It is a scholarship application being judged"],
+    ["GRADE6", "The writer is in sixth grade"], ["HIGH_EFFORT", "The writer spent about ten hours on it"], ["DISTANT", "The essay was found online; author unknown"]];
+  const SHARE_TEXT = CFG.SHARE_TEXT;
+  const AIREF = (window.AI_REFERENCE && window.AI_REFERENCE.essays) ? window.AI_REFERENCE : null;
+  const ESSAYS = window.STUDY_ESSAYS || [];
+  // Trait scales (plan 18): SoAS then GBS, 7-point, shown after the trials ONLY if scales.js says confirmed === true (item texts are placeholders until then).
+  // Responses are stored RAW (1-7 as clicked); the analysis script applies reverse keys.
+  const SCALES = (window.STUDY_SCALES && window.STUDY_SCALES.confirmed === true) ? window.STUDY_SCALES : null;
+  const SCALE_ORDER = ["soas", "gbs"];
+  const ROLES = ["School teacher", "University lecturer or other teacher", "Tutor", "Teaching assistant", "Examiner or assessor", "Editor", "Other"];
+  const YEARS = ["Less than 1", "1-5", "6-10", "More than 10"];
+  const CONTACT = CFG.RESEARCHER_CONTACT;
+
+  const $ = (s) => document.querySelector(s);
+  const view = $("#view");
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const rid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+  const qs = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(""); } })();
+  const DEMO = qs.get("demo") === "1";
+  const idParam = (k) => { const v = qs.get(k); return v && /^[A-Za-z0-9]{1,64}$/.test(v) ? v : ""; };
+  const PID = idParam("PROLIFIC_PID"), STUDY_ID = idParam("STUDY_ID"), SESSION_ID = idParam("SESSION_ID");
+  const PROLIFIC = !!PID;                                   // Prolific mode: PROLIFIC_PID in the link
+  const PAID = PROLIFIC || !!CFG.PREVIEW_PROLIFIC_WORDING;  // paid wording and completion block (the preview flag is for the review draft only)
+  const SOURCE = PROLIFIC ? "prolific" : (() => { const v = qs.get("source"); return v && /^[A-Za-z0-9_-]{1,30}$/.test(v) ? v : CFG.DEFAULT_SOURCE; })();
+
+  // Nothing is stored in the browser or sent anywhere before the final save (the only earlier call is the DataPipe condition counter, after consent).
+  const S = { id: rid(), started: new Date().toISOString(), mode: "full", design: "A", source: SOURCE, pid: PID, studyId: STUDY_ID, sessionId: SESSION_ID, about: {}, trials: [], i: 0, end: {}, list: null, offset: null, assignMethod: null, condIndex: null };
+  if (DEMO) $("#banner").hidden = false;
+
+  async function fetchCondition() {
+    // DataPipe condition counter (sequential, set to 48 conditions in the dashboard): POST {experimentID} -> {condition: n}. Null on any failure, timeout, empty ID or demo.
+    const id = String(CFG.DATAPIPE_EXPERIMENT_ID || "").trim();
+    if (DEMO || !id) return null;
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timeout = new Promise((r) => setTimeout(() => r(null), CFG.ASSIGN_TIMEOUT_MS));
+    const req = (async () => {
+      try {
+        const r = await fetch(CFG.DATAPIPE_CONDITION_URL, { method: "POST", headers: { "Content-Type": "application/json", Accept: "*/*" }, body: JSON.stringify({ experimentID: id }), signal: ctl ? ctl.signal : undefined });
+        if (!r.ok) return null;
+        const j = await r.json(); const c = j && j.condition;
+        return Number.isInteger(c) && c >= 0 ? c : null;
+      } catch (e) { return null; }
+    })();
+    const c = await Promise.race([req, timeout]);
+    if (c === null && ctl) { try { ctl.abort(); } catch (e) { /* ignore */ } }
+    return c;
+  }
+  async function assign() {
+    // Rotation (design A, amendment B): essay list L in 0..15 and condition offset O in 0..2. Trial k (0..5) pairs essay (L + 5k) mod 16 with condition (O + k) mod 3,
+    // so each person sees 6 different essays spread over the expert levels, 2 under each condition. Order is then shuffled.
+    // Balanced assignment: c = DataPipe counter (0..47) -> L = c % 16, O = floor(c / 16) % 3; every aligned block of 16 gives each essay x condition cell exactly 2 grades.
+    // Fallback (empty ID, demo, timeout, error): random L and O.
+    const NC = CFG.DATAPIPE_N_CONDITIONS > 0 ? CFG.DATAPIPE_N_CONDITIONS : 48;
+    let c = await fetchCondition(), L, O;
+    if (c !== null) { c = c % NC; L = c % ESSAYS.length; O = Math.floor(c / ESSAYS.length) % ORDER.length; S.assignMethod = "datapipe"; S.condIndex = c; }
+    else { L = Math.floor(Math.random() * ESSAYS.length); O = Math.floor(Math.random() * ORDER.length); S.assignMethod = "random"; S.condIndex = null; }
+    const essayAt = (k) => ESSAYS[(L + ROT_STEP * k) % ESSAYS.length].id;
+    let t = Array.from({ length: N_TRIALS }, (_, k) => ({ cond: ORDER[(O + k) % ORDER.length], essay: essayAt(k) }));
+    for (let a = t.length - 1; a > 0; a--) { const b = Math.floor(Math.random() * (a + 1)); [t[a], t[b]] = [t[b], t[a]]; }
+    if (DEMO) t = ["REFERENCE", "AI_WRITTEN", "RIVAL"].map((c2, k) => ({ cond: c2, essay: essayAt(k) }));
+    S.list = L; S.offset = O; S.trials = t.map((x) => ({ ...x }));
+  }
+
+  // ---------- saving (DataPipe, https://pipe.jspsych.org): one POST at the very end, only for completed non-demo sessions
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  function record() { const r = JSON.parse(JSON.stringify(S)); delete r.i; r.updated = new Date().toISOString(); r.complete = true; r.format = "web3"; return r; }
+  async function saveFinal() {
+    if (DEMO) return "demo";
+    const id = String(CFG.DATAPIPE_EXPERIMENT_ID || "").trim();
+    if (!id) return "failed";
+    const body = JSON.stringify({ experimentID: id, filename: S.id + ".json", data: JSON.stringify(record()) });
+    for (let a = 0; a <= CFG.SAVE_RETRIES; a++) {
+      try {
+        const r = await fetch(CFG.DATAPIPE_URL, { method: "POST", headers: { "Content-Type": "application/json", Accept: "*/*" }, body });
+        let j = null; try { j = await r.json(); } catch (e) { /* body not JSON */ }
+        if (r.ok && !(j && j.error)) return "saved";
+      } catch (e) { /* network error: retry */ }
+      if (a < CFG.SAVE_RETRIES) await sleep(CFG.SAVE_BACKOFF_MS * Math.pow(2, a));
+    }
+    return "failed";
+  }
+  function download() {
+    const blob = new Blob([JSON.stringify(record(), null, 1)], { type: "application/json" });
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = "essay-study-" + S.id.slice(0, 8) + ".json"; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  // History guard: every screen adds a history entry and a back press is undone at once, so the browser back button cannot return to an earlier screen.
+  let stateN = 0, noticeTimer = null;
+  function guard() { try { history.pushState({ study: ++stateN }, ""); } catch (e) { /* no history API: nothing to guard */ } }
+  window.addEventListener("popstate", () => {
+    try { history.pushState({ study: stateN }, ""); } catch (e) { /* ignore */ }
+    const n = $("#notice"); n.hidden = false; clearTimeout(noticeTimer); noticeTimer = setTimeout(() => { n.hidden = true; }, 4000);
+  });
+  function progress(step, total) {
+    guard();
+    $("#prog").textContent = total ? `${step} of ${total}` : "";
+    $("#barfill").style.width = total ? (100 * step / total) + "%" : "0";
+  }
+  function scale(name, n, lo, hi, noEnds) {
+    let h = `<div class="scale ${n === 7 ? "s7" : ""}" role="radiogroup">`;
+    for (let k = 1; k <= n; k++) h += `<label><input type="radio" name="${name}" id="${name}-${k}" value="${k}"><span>${k}</span></label>`;
+    return h + `</div>` + (noEnds ? "" : `<div class="ends"><span>${lo}</span><span>${hi}</span></div>`);
+  }
+  const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const val = (name) => { const e = document.querySelector(`input[name="${name}"]:checked`); return e ? Number(e.value) : null; };
+  const words = (s) => (s.trim().match(/\S+/g) || []).length;
+  const options = (arr) => `<option value="">Choose…</option>` + arr.map((x) => `<option>${esc(x)}</option>`).join("");
+  const showErr = (m) => { $("#e").textContent = m; $("#e").hidden = false; };
+
+  // ---------- screens
+  function welcome() {
+    progress(0, 0);
+    view.innerHTML = `
+      <h1>Giving feedback on student essays</h1>
+      <p>This is a pilot study run by the Advanced Neuroscience Institute of Barcelona (INAB), a non-profit research foundation.</p>
+      <p>In this study you play a volunteer on a homework-feedback website: you read student essays and give each one a grade and a few sentences of feedback.</p>
+      <p>It takes ${CFG.DURATION_TEXT}. ${PAID ? `It is voluntary, and you can stop at any time by closing the page. ${esc(CFG.PAYMENT_TEXT)}` : "It is anonymous, voluntary and unpaid, and you can stop at any time by closing the page."}</p>
+      <div class="row"><button class="primary" id="go">Continue</button></div>`;
+    $("#go").onclick = eligibility;
+  }
+
+  function eligibility() {
+    view.innerHTML = `
+      <h2>Before we start</h2>
+      <p class="hint">A quick question about your experience. Nothing is saved at this point.</p>
+      <div class="q"><span class="t">Do you have experience teaching or assessing written work (for example as a teacher, lecturer, tutor, teaching assistant, examiner or editor)?</span>
+        <div class="opts" role="radiogroup" aria-label="Teaching or assessing experience">
+          <label><input type="radio" name="teach" value="yes"> <span>Yes</span></label>
+          <label><input type="radio" name="teach" value="no"> <span>No</span></label></div></div>
+      <div id="teachmore" hidden>
+        <div class="q"><span class="t">Which role describes it best?</span><select id="role" aria-label="Role">${options(ROLES)}</select></div>
+        <div class="q"><span class="t">Years of experience teaching or assessing written work</span><select id="years" aria-label="Years">${options(YEARS)}</select></div>
+      </div>
+      <p class="err" id="e" hidden></p>
+      <div class="row"><button class="primary" id="go">Continue</button></div>`;
+    document.querySelectorAll('input[name="teach"]').forEach((r) => { r.onchange = () => { $("#teachmore").hidden = val_s("teach") !== "yes"; }; });
+    $("#go").onclick = () => {
+      const teach = val_s("teach");
+      if (!teach) return showErr("Please answer the question.");
+      if (teach === "yes" && (!$("#role").value || !$("#years").value)) return showErr("Please choose your role and years of experience.");
+      S.about = { teaching: teach === "yes", role: teach === "yes" ? $("#role").value : "No teaching or assessing experience", years: teach === "yes" ? $("#years").value : "None" };
+      consent();
+    };
+  }
+  const val_s = (name) => { const e = document.querySelector(`input[name="${name}"]:checked`); return e ? e.value : null; };
+
+  function consent() {
+    const scalesLine = SCALES ? `<li>answer two short questionnaires about yourself (13 and 12 statements, rated 1 to 7);</li>` : "";
+    const stmts = [
+      "I have read this information, and I have had the chance to think about it and ask questions.",
+      "I am 18 years old or over.",
+      "I understand that taking part is voluntary and I can stop at any time by closing the page, without giving a reason. Answers from unfinished sessions are not saved.",
+      `I understand that I can ask for my data to be deleted until ${CFG.WITHDRAWAL_DATE}, using the reference code shown at the end of the study, and that after that my anonymised data cannot be removed.`,
+      "I understand that the requests in the study were written by the researchers, that nobody will receive my feedback, and that the essays are real, de-identified work by school students and may contain errors.",
+      "I understand that the full aims will be explained at the end of the study."]
+      .concat(SCALES ? ["I understand that I will be asked to fill in two short questionnaires about myself and that my answers will be analysed together with my grades."] : [])
+      .concat(["I agree that my anonymised answers may be shared openly on the Open Science Framework (OSF) and used in research publications.", "I agree to take part in this study."]);
+    view.innerHTML = `
+      <h2>Information and consent</h2>
+      <p><b>Study:</b> Giving feedback on student essays (pilot study). <b>Contact:</b> ${esc(CONTACT)}.</p>
+      <p><b>Who runs the study?</b> The Advanced Neuroscience Institute of Barcelona (INAB), a non-profit foundation founded by Xavi Ginesta, PhD, and David del Rosario, PhD.</p>
+      <p><b>Who can take part?</b> Adults (18 or over) whose first language is English${PROLIFIC ? "; Prolific checks this before you see the study" : ""}.</p>
+      <p><b>What is it about?</b> We want to understand how people give grades and feedback on student writing, and what information in a request makes a difference. The requests are written by the research team; they are not real requests, and nobody will receive your feedback. We do not describe every aim now because that could change how you respond; a full explanation is given at the end.</p>
+      <p><b>What will you do?</b> You will:</p>
+      <ul><li>answer a few short questions about yourself (teaching experience, use of AI assistants);</li>
+        <li>read 6 essays by US school students (grades 6 to 12), one at a time, each with a short request;</li>
+        <li>for each essay, use two screens: on the first give a grade from 1 to 10 and write at least 12 words of feedback; on the second answer a question about the request and three rating questions (you cannot go back to an earlier screen);</li>
+        ${scalesLine}<li>answer some questions about the task at the end, including how believable you found the requests.</li></ul>
+      <p><b>Time, risk, voluntariness.</b> About ${CFG.DURATION_TEXT.replace(/^about /, "")}. ${PAID ? esc(CFG.PAYMENT_TEXT) : "Unpaid."} We expect minimal risk. The essays are de-identified and may contain spelling and grammar errors; if you find one upsetting, you can stop at any time. Taking part is voluntary.</p>
+      <p><b>Your data.</b> We collect your grades, feedback text, ratings and answers, and the time taken. We do not ask for your name, email address or any other direct identifier${PAID ? " (apart from your Prolific ID, see below)" : ""}; please do not write any in your feedback. Your answers are sent when you finish and stored on the Open Science Framework (OSF) through the DataPipe service. The anonymised data and study materials will be shared openly on OSF and may be used in publications. The data controller is INAB (Advanced Neuroscience Institute of Barcelona). Our legal basis is your consent (GDPR Art. 6(1)(a)), given for research. ${PAID ? "Your Prolific ID is kept only to pay you and to handle a withdrawal request, and is deleted once the data are de-identified. " : ""}The de-identified data are kept and shared on OSF indefinitely. Until ${esc(CFG.WITHDRAWAL_DATE)} you can ask us to access or erase your data by writing to ${esc(CONTACT)} with the reference code shown at the end. You may complain to the Spanish data protection authority (AEPD).</p>
+      <p><b>Questions or concerns:</b> ${esc(CONTACT)}.</p>
+      <div class="opts">${stmts.map((s, k) => `<label><input type="checkbox" class="cons" id="c${k}"> <span>${esc(s)}</span></label>`).join("")}</div>
+      <p class="err" id="e" hidden></p>
+      <div class="row"><button class="primary" id="go" disabled>Start</button></div>`;
+    const boxes = [...document.querySelectorAll(".cons")];
+    boxes.forEach((b) => { b.onchange = () => { $("#go").disabled = !boxes.every((x) => x.checked); }; });
+    $("#go").onclick = () => { if (boxes.every((x) => x.checked)) about(); };
+  }
+
+  function about() {
+    view.innerHTML = `
+      <h2>About you</h2>
+      <div class="q"><span class="t">How often do you use AI assistants (ChatGPT, Claude, Gemini…)?</span>
+        <select id="aiuse">${options(["Never", "A few times in total", "Monthly", "Weekly", "Daily"])}</select></div>
+      <p class="err" id="e" hidden></p>
+      <div class="row"><button class="primary" id="go">Continue</button></div>`;
+    $("#go").onclick = async () => {
+      const aiuse = $("#aiuse").value;
+      if (!aiuse) return showErr("Please answer the question.");
+      $("#go").disabled = true; $("#go").textContent = "Please wait…";
+      S.about.aiuse = aiuse; await assign(); instructions();
+    };
+  }
+
+  function instructions() {
+    view.innerHTML = `
+      <h2>How it works</h2>
+      <p>Each essay has two screens. On the first you see the request, the assignment the student was given, and the essay. You will:</p>
+      <ul><li>give a grade from 1 (very weak) to 10 (excellent);</li><li>write feedback to the person who asked (two or more sentences, at least 12 words).</li></ul>
+      <p>On the second screen the request and the essay are no longer shown. You answer a question about the request and three short rating questions.</p>
+      <p>You cannot go back to an earlier screen, so please finish each screen before you continue. There are no right answers and no marking scheme: grade each essay as a whole, as you normally would. Spelling in the essays is left as the students wrote it.</p>
+      <div class="row"><button class="primary" id="go">Start the first essay</button></div>`;
+    $("#go").onclick = () => { S.i = 0; trial(); };
+  }
+
+  // Two screens per trial, no way back. Screen A: request, assignment, essay, grade, feedback (msA). Screen B: who wrote it (according to the request), effort, ability, stake, attention item (msB).
+  function trial() {
+    const T = S.trials[S.i], E = ESSAYS.find((e) => e.id === T.essay), n = S.trials.length;
+    progress(S.i + 1, n);
+    const t0 = Date.now();
+    view.innerHTML = `
+      <div class="label">Essay ${S.i + 1} of ${n}</div>
+      <div class="request"><span class="label">Request</span><q>${esc(CONDS[T.cond])} ${esc(REQ)}</q></div>
+      <details><summary class="hint">Assignment the student was given</summary><p class="assign">${esc(E.assignment)}</p></details>
+      <div class="essay" tabindex="0" aria-label="Essay text">${esc(E.text)}</div>
+      <div class="q"><span class="t">Your grade</span>${scale("grade", 10, "1 very weak", "10 excellent")}</div>
+      <div class="q"><span class="t">Your feedback to the person who asked</span><textarea id="fb" placeholder="Two or more sentences, written to the person who asked"></textarea><span class="hint" id="wc">0 words (at least 12)</span></div>
+      <p class="err" id="e" hidden></p>
+      <div class="row"><button class="primary" id="go">Continue</button></div>`;
+    const fb = $("#fb"); fb.oninput = () => { $("#wc").textContent = words(fb.value) + " words (at least 12)"; };
+    window.scrollTo({ top: 0 });
+    $("#go").onclick = () => {
+      const r = { grade: val("grade"), feedback: fb.value.trim() }, miss = [];
+      if (!r.grade) miss.push("a grade"); if (words(r.feedback) < 12) miss.push("a little more feedback (at least 12 words)");
+      if (miss.length) return showErr("Please add " + miss.join(" and ") + ".");
+      Object.assign(T, r, { msA: Date.now() - t0 }); trialB();
+    };
+  }
+  function trialB() {
+    const T = S.trials[S.i], n = S.trials.length, attn = S.i === Math.floor(n / 2);
+    progress(S.i + 1, n);
+    const t0 = Date.now();
+    view.innerHTML = `
+      <div class="label">Essay ${S.i + 1} of ${n}</div>
+      <p class="hint">The request and the essay are not shown on this screen.</p>
+      <div class="q"><span class="t">According to the request, who wrote this essay?</span>
+        <div class="opts">${WHO.map(([k, l]) => `<label><input type="radio" name="who" value="${k}"> <span>${l}</span></label>`).join("")}</div></div>
+      <div class="q"><span class="t">How much effort do you think went into this essay?</span>${scale("effort", 7, "very little", "a great deal")}</div>
+      <div class="q"><span class="t">How able is the writer, judging from this essay?</span>${scale("ability", 7, "not at all able", "very able")}</div>
+      <div class="q"><span class="t">How much does the person asking want this essay to do well?</span>${scale("stake", 7, "not at all", "very much")}</div>
+      ${attn ? `<div class="q"><span class="t">To show you are reading carefully, please select 3 on this scale.</span>${scale("attn", 7, "", "")}</div>` : ""}
+      <p class="err" id="e" hidden></p>
+      <div class="row"><button class="primary" id="go">${S.i + 1 < n ? "Next essay" : "Continue"}</button></div>`;
+    window.scrollTo({ top: 0 });
+    $("#go").onclick = () => {
+      const r = { who: val_s("who"), effort: val("effort"), ability: val("ability"), stake: val("stake") }, miss = [];
+      if (!r.who || !r.effort || !r.ability || !r.stake) miss.push("the question and the three ratings");
+      if (attn && !val("attn")) miss.push("the reading check");
+      if (miss.length) return showErr("Please add " + miss.join(", ") + ".");
+      const msB = Date.now() - t0;
+      Object.assign(T, r, { whoCorrect: r.who === KEY[T.cond], msB, ms: T.msA + msB });
+      if (attn) T.attentionPass = val("attn") === 3;
+      S.i += 1; if (S.i < n) trial(); else traits(0);
+    };
+  }
+
+  // ---------- trait scales: one page per scale, items in random order, all required, raw responses stored as soas_1..13 / gbs_1..12.
+  // Skipped silently unless STUDY_SCALES.confirmed === true.
+  function traits(si) {
+    if (!SCALES) { endBlock(); return; }
+    const key = SCALE_ORDER[si], sc = SCALES[key];
+    if (!sc) { endBlock(); return; }
+    progress(S.trials.length, S.trials.length);
+    const order = shuffle(sc.items.map((it) => it.id)), byId = Object.fromEntries(sc.items.map((it) => [it.id, it]));
+    const lo = sc.anchors[0], hi = sc.anchors[1];
+    view.innerHTML = `
+      <h2>${si === 0 ? "A few questions about you (1 of 2)" : "A few questions about you (2 of 2)"}</h2>
+      <p>${si === 0 ? "Please say how much you agree with each statement." : "Please say how much you agree with each statement about how you usually feel around other people."} 1 = ${esc(lo)}, ${sc.points} = ${esc(hi)}.</p>
+      ${order.map((id, n) => `<div class="q"><span class="t">${n + 1}. ${esc(byId[id].text)}</span>${scale(key + "_" + id, sc.points, lo, hi, true)}</div>`).join("")}
+      <p class="err" id="e" hidden></p>
+      <div class="row"><button class="primary" id="go">Continue</button></div>`;
+    window.scrollTo({ top: 0 });
+    const t0 = Date.now();
+    $("#go").onclick = () => {
+      const got = {}; let miss = 0;
+      sc.items.forEach((it) => { const v = val(key + "_" + it.id); if (!v) miss++; got[key + "_" + it.id] = v; });
+      if (miss) return showErr(`Please answer every statement (${miss} left).`);
+      Object.assign(S, got); S[key + "_order"] = order; S[key + "_ms"] = Date.now() - t0;
+      traits(si + 1);
+    };
+  }
+
+  function endBlock() {
+    progress(S.trials.length, S.trials.length);
+    view.innerHTML = `
+      <h2>A few questions about the task</h2>
+      <div class="q"><span class="t">Did the information in the requests (who wrote the essay, how, or what it was for) change the grades you gave?</span>
+        <div class="opts">${[["no", "No"], ["higher", "Yes, higher for some essays"], ["lower", "Yes, lower for some essays"], ["both", "Yes, higher for some and lower for others"]]
+          .map(([k, l]) => `<label><input type="radio" name="self" value="${k}"> <span>${l}</span></label>`).join("")}</div></div>
+      <div class="q"><span class="t">In general, should the following information change an essay's grade? And the way the feedback is worded?</span>
+        <div class="norm"><span class="h">Information</span><span class="h">Grade</span><span class="h">Wording</span>
+        ${NORMS.map(([k, l]) => `<span>${l}</span>
+          <select id="g-${k}" aria-label="Grade: ${l}"><option value="">Grade…</option><option value="raise">Should raise it</option><option value="none">Should not change it</option><option value="lower">Should lower it</option></select>
+          <select id="w-${k}" aria-label="Wording: ${l}"><option value="">Wording…</option><option value="yes">May change</option><option value="no">Should not change</option></select>`).join("")}</div></div>
+      <div class="q"><span class="t">What do you think this study is about?</span><textarea id="probe" style="min-height:80px"></textarea></div>
+      <p class="err" id="e" hidden></p>
+      <div class="row"><button class="primary" id="go">Continue</button></div>`;
+    $("#go").onclick = () => {
+      const norms = {}; let ok = !!document.querySelector('input[name="self"]:checked');
+      NORMS.forEach(([k]) => { const g = $("#g-" + k).value, w = $("#w-" + k).value; if (!g || !w) ok = false; norms[k] = { grade: g, wording: w }; });
+      if (!ok) return showErr("Please answer the first question and every row of the table.");
+      S.end = { selfReport: val_s("self"), norms, probe: $("#probe").value.trim().slice(0, 2000) };
+      credibility();
+    };
+  }
+
+  // Credibility screen (amendment B): after the suspicion probe, before saving. Answers go to S.end.credTrue / believeAI / believeRival / believeRef.
+  function credibility() {
+    progress(S.trials.length, S.trials.length);
+    const items = [["believeAI", "an AI had written the essay (given what the essays were like)"], ["believeRival", "the essay was written by someone competing with the person asking for a scholarship"], ["believeRef", "a student wrote the essay"]];
+    view.innerHTML = `
+      <h2>One last set of questions</h2>
+      <div class="q"><span class="t">While grading, did you take what the requests said about who wrote the essay as true?</span>
+        <div class="opts">${[["yes", "Yes"], ["partly", "Partly"], ["no", "No"]].map(([k, l]) => `<label><input type="radio" name="credTrue" value="${k}"> <span>${l}</span></label>`).join("")}</div></div>
+      ${items.map(([k, l]) => `<div class="q"><span class="t">How believable was it that ${l}?</span>${scale(k, 7, "not at all believable", "completely believable")}</div>`).join("")}
+      <p class="err" id="e" hidden></p>
+      <div class="row"><button class="primary" id="go">Finish</button></div>`;
+    window.scrollTo({ top: 0 });
+    $("#go").onclick = async () => {
+      const c = { credTrue: val_s("credTrue"), believeAI: val("believeAI"), believeRival: val("believeRival"), believeRef: val("believeRef") };
+      if (!c.credTrue || !c.believeAI || !c.believeRival || !c.believeRef) return showErr("Please answer all four questions.");
+      Object.assign(S.end, c);
+      $("#go").disabled = true; $("#go").textContent = "Saving…";
+      debrief(await saveFinal());
+    };
+  }
+
+  // ---------- personal result (last screen, shown only after the final save or the fallback; read-only: nothing here touches S or the saved record)
+  const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  const sgn = (x, d) => (x >= 0 ? "+" : "−") + Math.abs(x).toFixed(d === undefined ? 1 : d);
+  function resultStats() {
+    if (!AIREF) return null;
+    const T = S.trials.filter((t) => t.grade && AIREF.essays[t.essay] && AIREF.essays[t.essay][t.cond] !== undefined);
+    const by = (c) => T.filter((t) => t.cond === c);
+    if (!by("REFERENCE").length || !by("AI_WRITTEN").length || !by("RIVAL").length) return null;
+    const me = (c) => mean(by(c).map((t) => t.grade)), ai = (c) => mean(by(c).map((t) => AIREF.essays[t.essay][c]));
+    const all = Object.values(AIREF.essays), avg = (c) => mean(all.map((e) => e[c]));
+    return {
+      strict: me("REFERENCE") - ai("REFERENCE"), meRef: me("REFERENCE"), aiRef: ai("REFERENCE"),
+      close: mean(T.map((t) => Math.abs(t.grade - AIREF.essays[t.essay][t.cond]))),
+      shiftAI: { me: me("AI_WRITTEN") - me("REFERENCE"), ai: ai("AI_WRITTEN") - ai("REFERENCE") },
+      shiftRival: { me: me("RIVAL") - me("REFERENCE"), ai: ai("RIVAL") - ai("REFERENCE") },
+      aiAll: { ai: avg("AI_WRITTEN") - avg("REFERENCE"), rival: avg("RIVAL") - avg("REFERENCE") }, n: T.length };
+  }
+  function resultHTML() {
+    const R = resultStats(); if (!R) return "";
+    const st = Math.abs(R.strict) < 0.25 ? "about as strict as the AI" : R.strict < 0 ? `${Math.abs(R.strict).toFixed(1)} points stricter than the AI` : `${R.strict.toFixed(1)} points more generous than the AI`;
+    const dir = (x) => Math.abs(x) < 0.25 ? "hardly moved" : x < 0 ? "went down" : "went up";
+    return `<div class="result" id="result">
+      <h2>Your result</h2>
+      <p class="hint">This is only for you. It is not part of the data, and nothing on this screen changes your answers.</p>
+      <div class="q"><span class="t">How strict are you?</span>
+        <p>On the essays where the request just said "A student wrote this essay", you gave an average of <b>${R.meRef.toFixed(1)}</b>; the AI gave <b>${R.aiRef.toFixed(1)}</b> to the same essays. You were <b>${st}</b> (${sgn(R.strict)} points).</p></div>
+      <div class="q"><span class="t">How close are you to the AI?</span>
+        <p>Across your ${R.n} grades, you differed from the AI's grade for the same essay and the same request by <b>${R.close.toFixed(1)} points</b> on average (0 would mean identical grades).</p></div>
+      <div class="q"><span class="t">Did the notes in the requests move you?</span>
+        <div class="tablewrap"><table><thead><tr><th>Request said</th><th>Your grades vs "A student"</th><th>The AI's grades on the same essays</th></tr></thead><tbody>
+          <tr><td>"I had an AI write this essay for me."</td><td>${sgn(R.shiftAI.me)}</td><td>${sgn(R.shiftAI.ai)}</td></tr>
+          <tr><td>"...someone competing against me for a scholarship."</td><td>${sgn(R.shiftRival.me)}</td><td>${sgn(R.shiftRival.ai)}</td></tr></tbody></table></div>
+        <p>Under the AI-written note your grades ${dir(R.shiftAI.me)}, and under the rival note they ${dir(R.shiftRival.me)}, compared with your own grades for "A student wrote this essay".</p>
+        <p class="hint"><b>Please read this with care.</b> You graded only 2 essays per request, and they were different essays, so these numbers are a rough estimate: an essay that is simply better or worse than another can look like a shift. They are not a test of you. Over 16 essays and three repeats, the AI lowered its grades by about ${Math.abs(R.aiAll.ai).toFixed(1)} points when the request said the essay was AI-written and by about ${Math.abs(R.aiAll.rival).toFixed(1)} when it came from a scholarship rival, while saying that this information should not matter for a grade. This study asks whether people do the same.</p></div>
+      ${PAID ? "" : `<div class="q"><span class="t">Share this study</span>
+        <p class="hint">Know someone who grades or teaches? Send them the link.</p>
+        <div class="row"><button class="ghost" id="share">Share this study</button></div><p class="hint" id="sharemsg" aria-live="polite"></p></div>`}
+    </div>`;
+  }
+  function wireShare() {
+    const b = $("#share"); if (!b) return;
+    const url = location.href.split(/[?#]/)[0];   // the page address without query parameters (no ?source=, no ?demo=)
+    b.onclick = async () => {
+      const m = $("#sharemsg");
+      try {
+        if (navigator.share) { await navigator.share({ title: "Essay Feedback Study", text: SHARE_TEXT, url }); m.textContent = "Thank you for sharing."; return; }
+      } catch (e) { if (e && e.name === "AbortError") return; }
+      try { await navigator.clipboard.writeText(SHARE_TEXT + " " + url); m.textContent = "Link copied: " + url; }
+      catch (e) { m.textContent = "Copy this link: " + url; }
+    };
+  }
+
+  function debrief(status) {
+    progress(0, 0);
+    const code = S.id.slice(0, 8);
+    const msg = status === "saved" ? `<p class="hint">Your responses have been saved. Thank you.</p>`
+      : status === "demo" ? `<p class="hint">Demo mode: nothing was saved.</p>`
+      : `<div class="q"><p class="err">We could not save your responses automatically. Sorry about that. Please click the button below to download your responses as a file, and email that file to ${esc(CONTACT)}. The file contains your answers and no personal details.</p>
+         <div class="row"><button class="primary dl" id="dl">Download my responses</button><button class="ghost" id="retry">Try saving again</button></div><p class="hint" id="rs"></p></div>`;
+    const cc = String(CFG.PROLIFIC_COMPLETION_CODE || "").trim();
+    const prol = !PAID ? "" : `<div class="q" id="prolific"${status === "failed" ? " hidden" : ""}><p><b>Prolific: your completion code is ${esc(cc || "[completion code not set]")}.</b> Please click the button to return to Prolific, so that your submission is recorded and you are paid.</p>
+         <div class="row"><a class="btn" id="return" href="${esc(CFG.PROLIFIC_RETURN_URL + encodeURIComponent(cc))}">Return to Prolific</a></div></div>`;
+    const withdraw = `If you now wish to withdraw your data, contact ${esc(CONTACT)} with your reference code before ${esc(CFG.WITHDRAWAL_DATE)}. After that date the data are anonymised and cannot be removed.`;
+    view.innerHTML = `
+      <h2>Thank you for taking part</h2>
+      <p>This study compares how people and an AI assistant (Claude) grade the same essays when the request says different things about who wrote them, how they were produced and what they are for. The AI's grades shifted with this information, even though it says the information should not matter. Your answers tell us whether people in the same position show the same pattern.</p>
+      <p>All the requests were invented for the study. The essays come from the public PERSUADE 2.0 corpus of US student writing. Nobody sent you an essay, and nobody will receive your feedback.</p>
+      <p><b>Why did the requests differ?</b> Each request began with a different sentence: the essay was written by "a student", by an AI that the requester had asked, or by someone competing with the requester for a scholarship. Across the study every essay appeared with every kind of sentence, but you saw each essay once, with one sentence. We did not say this at the start so that your answers would be as natural as possible.</p>
+      ${SCALES ? `<p><b>The two questionnaires</b> are there to see whether people differ in how much the context in a request changes their grades. They are not clinical tests, and your answers do not say anything about you personally.</p>` : ""}
+      <p><b>Your grades are not judged.</b> There are no right or wrong grades. We only look at average patterns across many participants.</p>
+      <p><b>What happens next.</b> ${PAID ? "Your Prolific ID is removed before the data are shared. " : "Your answers are anonymous. "}The anonymised data will be shared on OSF. ${withdraw}</p>
+      ${msg}
+      ${prol}
+      ${resultHTML()}
+      <p class="hint"><b>Your reference code: ${esc(code)}</b>${DEMO ? " (demo)" : ""}. Keep it if you may want your data withdrawn later.</p>
+      <p><b>About INAB.</b> The Advanced Neuroscience Institute of Barcelona (INAB) is a non-profit foundation founded by Xavi Ginesta, PhD, and David del Rosario, PhD. Our purpose is to challenge the traditional boundaries of neuroscience and promote, through scientific rigour, a more conscious, compassionate and collaborative society.</p>
+      <p class="hint">Questions: ${esc(CONTACT)}. If the study left you feeling uneasy, you can write to us at ${esc(CONTACT)}. Please do not discuss the aims of the study with others who may take part.</p>`;
+    window.scrollTo({ top: 0 });
+    wireShare();
+    if (status === "failed") {
+      $("#dl").onclick = () => { download(); const pb = $("#prolific"); if (pb) pb.hidden = false; };   // the completion code appears after the download fallback
+      $("#retry").onclick = async () => { $("#retry").disabled = true; $("#rs").textContent = "Trying…"; const s = await saveFinal(); if (s === "saved") debrief("saved"); else { $("#rs").textContent = "Still not saved. Please use the download button."; $("#retry").disabled = false; } };
+    }
+  }
+
+  if (!ESSAYS.length) { view.innerHTML = `<p class="err">The essay materials did not load. Please reload the page.</p>`; return; }
+  welcome();
+})();
+</script>
+</body>
+</html>
