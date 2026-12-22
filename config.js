@@ -1,9 +1,9 @@
 // Settings for the standalone essay study. Edit this file only; index.html needs no changes.
-// DataPipe (https://pipe.jspsych.org) stores each finished session as one JSON file in your OSF project and hands out the balanced condition counter.
+// DataPipe (https://pipe.jspsych.org) stores each finished session as one JSON file in INAB's Google Drive (OSF closed to new DataPipe experiments on 2026-11-16) and hands out the balanced condition counter.
 // Leave DATAPIPE_EXPERIMENT_ID empty until data collection is approved to start (see README.md):
 // with an empty ID nothing is sent anywhere, assignment is random, and the participant is offered a download of their own responses.
 window.STUDY_CONFIG = {
-  DATAPIPE_EXPERIMENT_ID: "",
+  DATAPIPE_EXPERIMENT_ID: "EELT3wbnkepc",
   DATAPIPE_URL: "https://pipe.jspsych.org/api/data/",
   DATAPIPE_CONDITION_URL: "https://pipe.jspsych.org/api/condition/",
   DATAPIPE_N_CONDITIONS: 48,               // must equal "number of conditions" of this experiment in the DataPipe dashboard (16 essay lists x 3 condition offsets)
